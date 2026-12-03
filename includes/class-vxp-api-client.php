@@ -129,7 +129,7 @@ class VXP_PWA_Api_Client {
 
 		$settings = vxp_pwa_get_settings();
 		if ( ! empty( $settings['app_id'] ) ) {
-			$sw_endpoint = sprintf( '%s/api/apps/%s/pwa/sw.js', self::base_url(), rawurlencode( (string) $settings['app_id'] ) );
+			$sw_endpoint = sprintf( '%s/api/apps/%s/pwa-sw.js', self::base_url(), rawurlencode( (string) $settings['app_id'] ) );
 			$response    = wp_remote_get( $sw_endpoint, array( 'timeout' => 10 ) );
 			if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
 				$script = (string) wp_remote_retrieve_body( $response );
