@@ -4,7 +4,7 @@ Tags: push notifications, web push, pwa, progressive web app, firebase, fcm, vap
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,7 +26,7 @@ Send Web Push Notifications on new WordPress posts and enable installable Progre
 
 1. Upload the `videxpulse-push-pwa` folder to `/wp-content/plugins/` or install the ZIP via **Plugins → Add New → Upload Plugin**.
 2. Activate **Videxpulse Push & PWA** through the **Plugins** menu in WordPress.
-3. Go to **Settings → Videxpulse Push & PWA** and enter your Videxpulse **App ID**, **API Key**, and **Secret Key**.
+3. Go to **Videxpulse** in the WordPress admin sidebar and enter your Videxpulse **App ID**, **API Key**, and **Secret Key**.
 4. Click **Test Connection** to verify credentials, then configure Auto-Push and PWA options.
 
 == Frequently Asked Questions ==
@@ -41,6 +41,11 @@ No. Your Secret Key is stored server-side in WordPress options and is only used 
 No. The plugin automatically serves `/videxpulse-push-sw.js` at your site root.
 
 == Changelog ==
+
+= 1.0.3 =
+* Moved plugin settings to a dedicated top-level **Videxpulse** admin sidebar menu.
+* Updated post editor push checkbox: enabled by default on new posts, automatically unchecked after publish, and opt-in for post updates (compatible with both Classic Editor and Block Editor).
+* Added explanatory note under **Auto-Push on Post Publish** in plugin settings.
 
 = 1.0.2 =
 * Pass `tokenEndpoint` (`wp-json/videxpulse/v1/token`) in `frontend-init.js` instead of falling back to `/api/videxpulse/token`.

@@ -21,15 +21,17 @@ class VXP_PWA_Settings {
 	}
 
 	/**
-	 * Register Settings -> Videxpulse Push & PWA menu item.
+	 * Register top-level Videxpulse admin sidebar menu.
 	 */
 	public static function add_menu_page(): void {
-		add_options_page(
+		add_menu_page(
 			__( 'Videxpulse Push & PWA', 'videxpulse-push-pwa' ),
-			__( 'Videxpulse Push & PWA', 'videxpulse-push-pwa' ),
+			__( 'Videxpulse', 'videxpulse-push-pwa' ),
 			'manage_options',
 			'videxpulse-push-pwa',
-			array( __CLASS__, 'render_page' )
+			array( __CLASS__, 'render_page' ),
+			'dashicons-megaphone',
+			58
 		);
 	}
 
@@ -37,7 +39,7 @@ class VXP_PWA_Settings {
 	 * Enqueue admin CSS only on our settings page.
 	 */
 	public static function enqueue_admin_assets( string $hook_suffix ): void {
-		if ( 'settings_page_videxpulse-push-pwa' !== $hook_suffix ) {
+		if ( 'toplevel_page_videxpulse-push-pwa' !== $hook_suffix ) {
 			return;
 		}
 		wp_enqueue_style(
@@ -173,7 +175,7 @@ class VXP_PWA_Settings {
 			),
 			60
 		);
-		wp_safe_redirect( admin_url( 'options-general.php?page=videxpulse-push-pwa' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=videxpulse-push-pwa' ) );
 		exit;
 	}
 
@@ -268,6 +270,9 @@ class VXP_PWA_Settings {
 									<input type="checkbox" name="<?php echo esc_attr( VXP_PWA_OPTION_KEY ); ?>[auto_push_on_publish]" value="1" <?php checked( ! empty( $settings['auto_push_on_publish'] ) ); ?> />
 									<?php esc_html_e( 'Automatically send a broadcast push notification when a post is published', 'videxpulse-push-pwa' ); ?>
 								</label>
+								<p class="description">
+									<?php esc_html_e( 'Note: For new posts, the "Send push notification when published" checkbox in the post editor is enabled by default. Once the post is published, that checkbox is automatically disabled/unchecked. When updating an already-published post, check that box in the post editor if you want to send a push notification for the update.', 'videxpulse-push-pwa' ); ?>
+								</p>
 								<p style="margin-top:8px;"><strong><?php esc_html_e( 'Enabled Post Types:', 'videxpulse-push-pwa' ); ?></strong></p>
 								<?php foreach ( $post_types as $pt_obj ) : ?>
 									<?php
