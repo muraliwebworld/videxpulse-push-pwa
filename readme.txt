@@ -4,7 +4,7 @@ Tags: push notifications, web push, pwa, progressive web app, firebase, fcm, vap
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ No. Your Secret Key is stored server-side in WordPress options and is only used 
 No. The plugin automatically serves `/videxpulse-push-sw.js` at your site root.
 
 == Changelog ==
+
+= 1.0.2 =
+* Pass `tokenEndpoint` (`wp-json/videxpulse/v1/token`) in `frontend-init.js` instead of falling back to `/api/videxpulse/token`.
+* Return `baseUrl`, `appId`, `publishToken`, and `expiresInSeconds` from `/wp-json/videxpulse/v1/token`.
 
 = 1.0.1 =
 * Preserve POST method and API credential headers across HTTP redirects in `VXP_PWA_Api_Client::post_json()` and trim API/Secret keys before sending.

@@ -13,22 +13,9 @@
       return mod.mountVidexpulsePrompt({
         baseUrl: cfg.baseUrl,
         appId: cfg.appId,
+        tokenEndpoint: cfg.tokenUrl,
         serviceWorkerUrl: cfg.swUrl || '/videxpulse-push-sw.js',
-        userId: cfg.userId || undefined,
-        publishTokenProvider: async function () {
-          var res = await fetch(cfg.tokenUrl, {
-            method: 'GET',
-            credentials: 'same-origin'
-          });
-          if (!res.ok) {
-            throw new Error('Unable to fetch Videxpulse publish token.');
-          }
-          var data = await res.json();
-          if (!data || !data.token) {
-            throw new Error('Invalid Videxpulse token response.');
-          }
-          return data.token;
-        }
+        userId: cfg.userId || undefined
       });
     })
     .catch(function (err) {

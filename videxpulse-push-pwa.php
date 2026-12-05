@@ -3,7 +3,7 @@
  * Plugin Name:       Videxpulse Push & PWA
  * Plugin URI:        https://videxpulse.cloud/docs
  * Description:       Add web push notifications and Progressive Web App features to your WordPress site using Videxpulse.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.2
  * Requires PHP:      8.1
  * Author:            Muralidharan Ramasamy
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VXP_PWA_VERSION', '1.0.1' );
+define( 'VXP_PWA_VERSION', '1.0.2' );
 define( 'VXP_PWA_PLUGIN_FILE', __FILE__ );
 define( 'VXP_PWA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VXP_PWA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

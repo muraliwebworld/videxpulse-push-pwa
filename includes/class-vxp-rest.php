@@ -38,8 +38,8 @@ class VXP_PWA_REST {
 	 */
 	public static function get_publish_token() {
 		$settings = vxp_pwa_get_settings();
-		if ( empty( $settings['enable_web_push'] ) ) {
-			return new WP_Error( 'vxp_disabled', __( 'Web push is disabled on this site.', 'videxpulse-push-pwa' ), array( 'status' => 403 ) );
+		if ( empty( $settings['enable_web_push'] ) && empty( $settings['enable_pwa'] ) ) {
+			return new WP_Error( 'vxp_disabled', __( 'Web push and PWA are disabled on this site.', 'videxpulse-push-pwa' ), array( 'status' => 403 ) );
 		}
 
 		$result = VXP_PWA_Api_Client::mint_sdk_token( 'web', array( 'register' ) );
@@ -51,10 +51,17 @@ class VXP_PWA_REST {
 			);
 		}
 
+		$publish_token = isset( $result['publishToken'] )
+			? (string) $result['publishToken']
+			: ( isset( $result['token'] ) ? (string) $result['token'] : '' );
+
 		return rest_ensure_response(
 			array(
-				'token'     => isset( $result['token'] ) ? (string) $result['token'] : '',
-				'expiresIn' => isset( $result['expiresIn'] ) ? (int) $result['expiresIn'] : 7200,
+				'baseUrl'          => VXP_PWA_Api_Client::base_url(),
+				'appId'            => (string) $settings['app_id'],
+				'publishToken'     => $publish_token,
+				'token'            => $publish_token,
+				'expiresInSeconds' => isset( $result['expiresInSeconds'] ) ? (int) $result['expiresInSeconds'] : 7200,
 			)
 		);
 	}
