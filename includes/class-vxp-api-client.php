@@ -27,6 +27,43 @@ class VXP_PWA_Api_Client {
 	}
 
 	/**
+	 * Send a POST JSON request with credential headers, preserving method & headers across 301/302/307/308 redirects.
+	 *
+	 * @param string               $endpoint Target URL.
+	 * @param array<string, mixed> $payload  JSON body.
+	 * @param array<string, mixed> $settings Plugin settings.
+	 * @param int                  $timeout  Request timeout in seconds.
+	 * @return array|WP_Error
+	 */
+	private static function post_json( string $endpoint, array $payload, array $settings, int $timeout = 12 ) {
+		$args = array(
+			'timeout'     => $timeout,
+			'redirection' => 0,
+			'headers'     => array(
+				'Content-Type'            => 'application/json',
+				'x-videxpulse-api-key'    => trim( (string) $settings['api_key'] ),
+				'x-videxpulse-secret-key' => trim( (string) $settings['secret_key'] ),
+			),
+			'body'        => wp_json_encode( $payload ),
+		);
+
+		$response = wp_remote_post( $endpoint, $args );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( in_array( $code, array( 301, 302, 307, 308 ), true ) ) {
+			$location = (string) wp_remote_retrieve_header( $response, 'location' );
+			if ( '' !== $location ) {
+				$response = wp_remote_post( $location, $args );
+			}
+		}
+
+		return $response;
+	}
+
+	/**
 	 * Mint a short-lived SDK publish token server-side.
 	 *
 	 * @param string        $platform     Target platform ('web').
@@ -40,22 +77,14 @@ class VXP_PWA_Api_Client {
 		}
 
 		$endpoint = sprintf( '%s/api/apps/%s/sdk-token', self::base_url(), rawurlencode( (string) $settings['app_id'] ) );
-		$response = wp_remote_post(
+		$response = self::post_json(
 			$endpoint,
 			array(
-				'timeout' => 12,
-				'headers' => array(
-					'Content-Type'             => 'application/json',
-					'x-videxpulse-api-key'     => (string) $settings['api_key'],
-					'x-videxpulse-secret-key'  => (string) $settings['secret_key'],
-				),
-				'body'    => wp_json_encode(
-					array(
-						'platform'     => $platform,
-						'capabilities' => array_values( $capabilities ),
-					)
-				),
-			)
+				'platform'     => $platform,
+				'capabilities' => array_values( $capabilities ),
+			),
+			$settings,
+			12
 		);
 
 		if ( is_wp_error( $response ) ) {
@@ -88,18 +117,7 @@ class VXP_PWA_Api_Client {
 		}
 
 		$endpoint = sprintf( '%s/api/v1/notifications', self::base_url() );
-		$response = wp_remote_post(
-			$endpoint,
-			array(
-				'timeout' => 15,
-				'headers' => array(
-					'Content-Type'             => 'application/json',
-					'x-videxpulse-api-key'     => (string) $settings['api_key'],
-					'x-videxpulse-secret-key'  => (string) $settings['secret_key'],
-				),
-				'body'    => wp_json_encode( $payload ),
-			)
-		);
+		$response = self::post_json( $endpoint, $payload, $settings, 15 );
 
 		if ( is_wp_error( $response ) ) {
 			return $response;
