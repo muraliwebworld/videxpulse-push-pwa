@@ -57,6 +57,8 @@ class VXP_PWA_Post_Hooks {
 			$checked = '' !== $saved ? ( '1' === (string) $saved ) : ! empty( $settings['auto_push_on_publish'] );
 		}
 
+		$saved_topic  = (string) get_post_meta( $post->ID, '_vxp_pwa_post_topic', true );
+
 		wp_nonce_field( 'vxp_pwa_post_meta_action', 'vxp_pwa_post_meta_nonce' );
 		?>
 		<label>
@@ -65,6 +67,11 @@ class VXP_PWA_Post_Hooks {
 		</label>
 		<p class="description" style="margin-top:6px;">
 			<?php esc_html_e( 'Enabled by default for new posts and automatically unchecked after publish. Check this box before clicking Update to notify subscribers about post updates.', 'videxpulse-push-pwa' ); ?>
+		</p>
+		<p style="margin-top:8px;">
+			<label for="vxp-pwa-post-topic" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Target Topic (Optional)', 'videxpulse-push-pwa' ); ?></label>
+			<input id="vxp-pwa-post-topic" type="text" name="vxp_pwa_post_topic" class="widefat" value="<?php echo esc_attr( $saved_topic ); ?>" placeholder="announcements" />
+			<span class="description"><?php esc_html_e( 'Leave blank to broadcast to all subscribers, or enter a topic name.', 'videxpulse-push-pwa' ); ?></span>
 		</p>
 		<?php
 		$pushed_at = get_post_meta( $post->ID, '_vxp_pwa_pushed_at', true );
@@ -103,6 +110,8 @@ class VXP_PWA_Post_Hooks {
 		}
 
 		$send_checked = isset( $_POST['vxp_pwa_send_on_publish'] );
+		$post_topic   = isset( $_POST['vxp_pwa_post_topic'] ) ? sanitize_text_field( trim( wp_unslash( $_POST['vxp_pwa_post_topic'] ) ) ) : '';
+		update_post_meta( $post_id, '_vxp_pwa_post_topic', $post_topic );
 
 		if ( 'publish' === $post->post_status ) {
 			if ( $send_checked && empty( self::$sent_in_request[ $post_id ] ) ) {
@@ -182,11 +191,13 @@ class VXP_PWA_Post_Hooks {
 		$title = strtr( (string) $settings['title_template'], $replacements );
 		$body  = strtr( (string) $settings['body_template'], $replacements );
 
-		$payload = array(
-			'audienceType' => 'broadcast',
-			'title'        => mb_substr( trim( $title ) ? trim( $title ) : $post_title, 0, 140 ),
-			'body'         => mb_substr( trim( $body ) ? trim( $body ) : $post_title, 0, 240 ),
-			'clickUrl'     => get_permalink( $post->ID ),
+		$post_topic = trim( (string) get_post_meta( $post->ID, '_vxp_pwa_post_topic', true ) );
+		$payload    = array(
+			'audienceType'  => '' !== $post_topic ? 'topic' : 'broadcast',
+			'audienceValue' => '' !== $post_topic ? $post_topic : '',
+			'title'         => mb_substr( trim( $title ) ? trim( $title ) : $post_title, 0, 140 ),
+			'body'          => mb_substr( trim( $body ) ? trim( $body ) : $post_title, 0, 240 ),
+			'clickUrl'      => get_permalink( $post->ID ),
 		);
 
 		$thumb = get_the_post_thumbnail_url( $post->ID, 'large' );

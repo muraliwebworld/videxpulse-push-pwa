@@ -80,16 +80,20 @@ class VXP_PWA_Frontend {
 			true
 		);
 
+		$raw_topics     = isset( $settings['default_topics'] ) ? (string) $settings['default_topics'] : '';
+		$default_topics = array_values( array_filter( array_map( 'trim', explode( ',', $raw_topics ) ) ) );
+
 		wp_localize_script(
 			'vxp-pwa-frontend',
 			'vxpPwaConfig',
 			array(
-				'sdkModuleUrl' => esc_url_raw( VXP_PWA_PLUGIN_URL . 'assets/js/videxpulse-web-sdk.js?ver=' . VXP_PWA_VERSION ),
-				'baseUrl'      => esc_url_raw( VXP_PWA_Api_Client::base_url() ),
-				'appId'        => (string) $settings['app_id'],
-				'swUrl'        => esc_url_raw( home_url( '/videxpulse-push-sw.js' ) ),
-				'tokenUrl'     => esc_url_raw( rest_url( 'videxpulse/v1/token' ) ),
-				'userId'       => is_user_logged_in() ? (string) get_current_user_id() : '',
+				'sdkModuleUrl'  => esc_url_raw( VXP_PWA_PLUGIN_URL . 'assets/js/videxpulse-web-sdk.js?ver=' . VXP_PWA_VERSION ),
+				'baseUrl'       => esc_url_raw( VXP_PWA_Api_Client::base_url() ),
+				'appId'         => (string) $settings['app_id'],
+				'swUrl'         => esc_url_raw( home_url( '/videxpulse-push-sw.js' ) ),
+				'tokenUrl'      => esc_url_raw( rest_url( 'videxpulse/v1/token' ) ),
+				'userId'        => is_user_logged_in() ? (string) get_current_user_id() : '',
+				'defaultTopics' => $default_topics,
 			)
 		);
 	}

@@ -4,7 +4,7 @@ Tags: push notifications, web push, pwa, progressive web app, firebase, fcm, vap
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 8.1
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ No. Your Secret Key is stored server-side in WordPress options and is only used 
 No. The plugin automatically serves `/videxpulse-push-sw.js` at your site root.
 
 == Changelog ==
+
+= 1.0.4 =
+* Added **Default Visitor Topics** setting and post-level **Target Topic (Optional)** in the post editor metabox for Firebase & Web Push topic subscriptions and topic notifications.
+* Updated Web SDK (`subscribeToTopics` / `unsubscribeFromTopics`) and `/wp-json/videxpulse/v1/token` (`topic` capability).
 
 = 1.0.3 =
 * Moved plugin settings to a dedicated top-level **Videxpulse** admin sidebar menu.

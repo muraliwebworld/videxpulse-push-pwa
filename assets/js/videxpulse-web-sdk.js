@@ -366,6 +366,44 @@ function createVidexpulseWebSdk(initialConfig = {}) {
     });
   }
 
+  async function resolveEndpointOrToken(options = {}) {
+    if (options.endpointOrToken) {
+      return options.endpointOrToken;
+    }
+    if (config.preferredWebProvider === 'fcm' && typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(`videxpulse_fcm_token_${config.appId}`);
+      if (saved) return saved;
+    }
+    const existing = await getPushSubscription();
+    return existing?.endpoint || '';
+  }
+
+  async function manageTopics(action, topics, options = {}) {
+    const list = Array.isArray(topics) ? topics : [topics];
+    const cleanTopics = list.map((t) => normalizeText(t)).filter(Boolean);
+    if (cleanTopics.length === 0) {
+      throw new Error('At least one topic name is required.');
+    }
+    const endpointOrToken = await resolveEndpointOrToken(options);
+    return authorizedFetch(action === 'unsubscribe' ? '/api/topics/unsubscribe' : '/api/topics/subscribe', {
+      method: 'POST',
+      body: JSON.stringify({
+        appId: config.appId,
+        deviceId: options.deviceId || '',
+        endpointOrToken,
+        topics: cleanTopics
+      })
+    });
+  }
+
+  async function subscribeToTopics(topics, options = {}) {
+    return manageTopics('subscribe', topics, options);
+  }
+
+  async function unsubscribeFromTopics(topics, options = {}) {
+    return manageTopics('unsubscribe', topics, options);
+  }
+
   async function publishNotification(payload = {}) {
     return authorizedFetch('/api/notifications', {
       method: 'POST',
@@ -403,6 +441,8 @@ function createVidexpulseWebSdk(initialConfig = {}) {
     registerDevice,
     refreshDevice,
     unsubscribeDevice,
+    subscribeToTopics,
+    unsubscribeFromTopics,
     publishNotification,
     sendNotification: publishNotification,
     subscribe: registerDevice,
@@ -452,6 +492,9 @@ async function mountVidexpulsePrompt(options = {}) {
   const tokenEndpoint = options.tokenEndpoint || '/api/videxpulse/token';
   const userId = options.userId || '';
   const serviceWorkerUrl = options.serviceWorkerUrl || '/push-sw.js';
+  const defaultTopics = Array.isArray(options.defaultTopics)
+    ? options.defaultTopics.map((t) => String(t || '').trim()).filter(Boolean)
+    : [];
 
   let sdk = null;
   let promptCfg = {
@@ -1069,7 +1112,12 @@ async function mountVidexpulsePrompt(options = {}) {
       allowBtn.textContent = 'Subscribing...';
       promptErr.style.display = 'none';
       try {
-        await readySdk.subscribe({ userId });
+        const subResult = await readySdk.subscribe({ userId });
+        if (defaultTopics.length > 0) {
+          await readySdk.subscribeToTopics(defaultTopics, {
+            deviceId: subResult?.device?.id || ''
+          }).catch(() => {});
+        }
         isSubscribed = true;
         bellBtn.title = 'Manage notifications';
         bellBtn.setAttribute('aria-label', 'Manage notifications');

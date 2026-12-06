@@ -42,7 +42,7 @@ class VXP_PWA_REST {
 			return new WP_Error( 'vxp_disabled', __( 'Web push and PWA are disabled on this site.', 'videxpulse-push-pwa' ), array( 'status' => 403 ) );
 		}
 
-		$result = VXP_PWA_Api_Client::mint_sdk_token( 'web', array( 'register' ) );
+		$result = VXP_PWA_Api_Client::mint_sdk_token( 'web', array( 'register', 'topic' ) );
 		if ( is_wp_error( $result ) ) {
 			return new WP_Error(
 				$result->get_error_code(),

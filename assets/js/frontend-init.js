@@ -15,7 +15,8 @@
         appId: cfg.appId,
         tokenEndpoint: cfg.tokenUrl,
         serviceWorkerUrl: cfg.swUrl || '/videxpulse-push-sw.js',
-        userId: cfg.userId || undefined
+        userId: cfg.userId || undefined,
+        defaultTopics: Array.isArray(cfg.defaultTopics) ? cfg.defaultTopics : []
       });
     })
     .catch(function (err) {

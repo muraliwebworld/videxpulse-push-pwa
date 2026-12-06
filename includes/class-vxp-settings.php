@@ -110,6 +110,7 @@ class VXP_PWA_Settings {
 			'post_types'           => $post_types,
 			'title_template'       => isset( $raw['title_template'] ) ? sanitize_text_field( (string) $raw['title_template'] ) : '{post_title}',
 			'body_template'        => isset( $raw['body_template'] ) ? sanitize_text_field( (string) $raw['body_template'] ) : '{post_excerpt}',
+			'default_topics'       => isset( $raw['default_topics'] ) ? sanitize_text_field( trim( (string) $raw['default_topics'] ) ) : '',
 		);
 	}
 
@@ -300,6 +301,13 @@ class VXP_PWA_Settings {
 							<td>
 								<input id="vxp-body-tpl" name="<?php echo esc_attr( VXP_PWA_OPTION_KEY ); ?>[body_template]" type="text" class="regular-text" value="<?php echo esc_attr( (string) $settings['body_template'] ); ?>" />
 								<p class="description"><?php esc_html_e( 'Supports {post_excerpt}, {post_title}, and {site_name}.', 'videxpulse-push-pwa' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="vxp-default-topics"><?php esc_html_e( 'Default Visitor Topics (Optional)', 'videxpulse-push-pwa' ); ?></label></th>
+							<td>
+								<input id="vxp-default-topics" name="<?php echo esc_attr( VXP_PWA_OPTION_KEY ); ?>[default_topics]" type="text" class="regular-text" value="<?php echo esc_attr( (string) $settings['default_topics'] ); ?>" placeholder="announcements, breaking-news" />
+								<p class="description"><?php esc_html_e( 'Comma-separated topic names to automatically subscribe new visitors to (supports standard & custom topics).', 'videxpulse-push-pwa' ); ?></p>
 							</td>
 						</tr>
 					</table>
